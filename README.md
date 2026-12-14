@@ -1,0 +1,208 @@
+<p align="center">
+  <a href="https://beatapi.io/midjourney-api?utm_source=github&utm_medium=readme&utm_campaign=midjourney-api">
+    <img src="https://cdn.beatapi.io/blog/midjourney-api-pricing/cover-1200x630.webp" alt="Midjourney API — V9 & V8.2 REST Client by BeatAPI" width="100%" />
+  </a>
+</p>
+
+# Midjourney API — Node.js, TypeScript, Python & cURL Client (V9 & V8.2)
+
+[![npm version](https://img.shields.io/npm/v/@beatapi/midjourney-api?style=flat-square&color=1258ff)](https://www.npmjs.com/package/@beatapi/midjourney-api)
+[![CI](https://github.com/BeatAPI/midjourney-api/actions/workflows/ci.yml/badge.svg)](https://github.com/BeatAPI/midjourney-api/actions/workflows/ci.yml)
+[![Zero Dependencies](https://img.shields.io/badge/Dependencies-Zero-22c55e?style=flat-square)](https://github.com/BeatAPI/midjourney-api)
+[![Powered by BeatAPI](https://img.shields.io/badge/Powered%20by-BeatAPI-1258ff?style=flat-square)](https://beatapi.io/midjourney-api)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=flat-square)](LICENSE)
+
+**[Midjourney API Docs](https://beatapi.io/midjourney-api?utm_source=github&utm_medium=readme&utm_campaign=midjourney-api) · [Pricing Breakdown](https://beatapi.io/blog/midjourney-api-pricing?utm_source=github&utm_medium=readme&utm_campaign=midjourney-api) · [Prompt Gallery (60+ V9/V8.2)](https://github.com/BeatAPI/awesome-midjourney-v9-prompts) · [MCP Server](https://github.com/BeatAPI/midjourney-mcp) · [n8n Node](https://github.com/BeatAPI/n8n-nodes-midjourney) · [ComfyUI Nodes](https://github.com/BeatAPI/midjourney-comfyui)**
+
+A zero-dependency **Node.js / TypeScript SDK** (`@beatapi/midjourney-api`), **Python 3 client**, and **cURL starter kit** for calling **Midjourney V9 (`mj-v9`)** and **Midjourney V8.2 (`mj-v8.2`)** over a standard REST API — **no Discord bots, no Discord user tokens, no browser cookies, and no monthly seat subscriptions**.
+
+- **Live Models:** `mj-v9` (Standard ~1K, HD ~2K, 4K ~6K long side) and `mj-v8.2` (full 8-action suite: `generate`, `variation`, `upscale`, `reroll`, `retexture`, `edit`, `blend`, `describe`, plus 24-image Draft mode)
+- **Pay-as-you-go USD billing:** From **$0.02/call** (`upscale` / `describe`), **$0.055/call** (`mj-v8.2` Relax Standard & ~2K HD), **$0.06/call** (`mj-v9` Standard & ~2K HD), and **$0.10/call** (`mj-v9` 4K)
+- **Drop-in replacement for discontinued Discord wrappers & PiAPI:** One unified Bearer API key on `https://api.beatapi.io/v1/images/tasks` with `Idempotency-Key`, webhook callbacks (`callback_url`), and **100% automatic refunds** on failed or moderated tasks
+- **Get an API key:** [beatapi.io/dashboard/apikeys](https://beatapi.io/dashboard/apikeys?utm_source=github&utm_medium=readme&utm_campaign=midjourney-api)
+
+---
+
+## Why BeatAPI REST vs Discord-Bot Wrappers
+
+| Capability | `@beatapi/midjourney-api` (BeatAPI REST) | Discord-Token / Self-Bot Clients |
+| --- | --- | --- |
+| **Account Risk & Setup** | Standard Bearer API key — no Discord account, channel ID, or cookie scraping | Requires Discord user token (`SALAI_TOKEN`); violates Discord ToS |
+| **Midjourney V9 & V8.2** | Both `mj-v9` (incl. ~6K 4K) and `mj-v8.2` (all 8 actions) live on one endpoint | Fragile slash-command parsing breaks on Discord UI updates |
+| **Pricing Model** | **$0/month** pure pay-per-call ($0.02–$0.11/call) | $10–$120/mo Midjourney seats + VPS / proxy overhead |
+| **Webhooks & Idempotency** | Native `callback_url` + `Idempotency-Key` + client-side flag validation | Manual WebSocket reconnects & duplicate-job risk |
+| **Failed / Blocked Tasks** | **100% auto-refund**; invalid flags rejected at HTTP 400 ($0) | Consumes fast GPU minutes |
+
+---
+
+## Architecture
+
+```mermaid
+flowchart LR
+  A["Node.js / TypeScript / Python / cURL"] --> B["@beatapi/midjourney-api Client"]
+  B -->|"Optional local file"| C["POST /v1/files"]
+  C -->|"HTTPS image URL"| B
+  B -->|"model=mj-v9 or mj-v8.2 + Idempotency-Key"| D["POST /v1/images/tasks"]
+  D -->|"task_id"| E["Poll GET /v1/tasks/{id} or callback_url"]
+  E -->|"succeeded"| F["output.media[] + output.data.follow_ups"]
+  E -->|"failed / moderated"| G["100% Automatic Refund"]
+```
+
+---
+
+## Verified Live Pricing (BeatAPI)
+
+### Midjourney V9 (`mj-v9`)
+
+| Spec | Quality | Output | BeatAPI Rate | Notes |
+| --- | --- | --- | ---: | --- |
+| `mj-v9-standard` | `standard` | 4 images (~1K) | **$0.06** / call | Supports `generate`, `variation`, `blend` |
+| `mj-v9-hd` | `hd` | 4 images (~2K) | **$0.06** / call | Same flat rate as Standard |
+| `mj-v9-4k` | `4k` | 1 image (~6K long side) | **$0.10** / call | `generate` only; no input images or follow-up |
+
+### Midjourney V8.2 (`mj-v8.2`)
+
+| Spec | Speed & Quality | Output | BeatAPI Rate | Notes |
+| --- | --- | --- | ---: | --- |
+| `mj-v8.2-relax` | `relax` · `standard` | 4 images (2–5 min) | **$0.055** / call | Also covers `draft: true` (24 × 512px) |
+| `mj-v8.2-relax-hd` | `relax` · `hd` | 4 images ~2K (2–5 min) | **$0.055** / call | Native ~2K HD at Relax Standard price |
+| `mj-v8.2-fast` | `fast` · `standard` | 4 images (1–3 min) | **$0.08** / call | Fast queue for interactive apps |
+| `mj-v8.2-fast-hd` | `fast` · `hd` | 4 images ~2K (1–3 min) | **$0.11** / call | Fast native ~2K HD |
+| `mj-v8.2-upscale` | `upscale` | 1 standalone tile | **$0.02** / call | Extracts tile 1–4 from a finished grid |
+| `mj-v8.2-describe` | `describe` | 4 text prompts | **$0.02** / call | Reverse-prompts any reference image |
+
+---
+
+## Quick Start
+
+### 1. Node.js / TypeScript (npm)
+
+```bash
+npm install @beatapi/midjourney-api
+export BEATAPI_API_KEY="sk-your-beatapi-key"
+```
+
+```ts
+import { MidjourneyClient, extractMediaUrls } from '@beatapi/midjourney-api';
+
+const mj = new MidjourneyClient(); // reads BEATAPI_API_KEY
+
+// Generate 4 native ~2K HD images on Midjourney V9 ($0.06/call)
+const job = await mj.imagine({
+  model: 'mj-v9',
+  prompt: 'Editorial studio photo of cobalt glassware on travertine stone, morning sunlight --s 150',
+  aspect_ratio: '16:9',
+  quality: 'hd',
+});
+
+const finished = await mj.waitForTask(job.id);
+console.log('Images:', extractMediaUrls(finished));
+console.log('Follow-ups:', finished.output?.data?.follow_ups);
+
+// Spin 4 variations from tile #2
+const varied = await mj.variation({
+  model: 'mj-v9',
+  source_task_id: finished.id,
+  index: 2,
+});
+console.log('Variation task:', varied.id);
+```
+
+### 2. Midjourney V8.2 Full Workflow (Relax HD + Upscale + Describe + Retexture)
+
+```ts
+import { MidjourneyClient, extractMediaUrls } from '@beatapi/midjourney-api';
+
+const mj = new MidjourneyClient({ defaultModel: 'mj-v8.2' });
+
+// 1. Describe a reference image into 4 Midjourney prompts ($0.02)
+const descJob = await mj.describe({ image: 'https://example.com/reference.jpg' });
+const descResult = await mj.waitForTask(descJob.id);
+console.log('Prompts:', descResult.output?.data?.prompts);
+
+// 2. Generate ~2K HD in Relax mode ($0.055)
+const genJob = await mj.generate({
+  model: 'mj-v8.2',
+  prompt: 'Backlit dusk portrait on 85mm Kodak Portra 400 --s 120',
+  aspect_ratio: '3:4',
+  speed: 'relax',
+  quality: 'hd',
+});
+const genDone = await mj.waitForTask(genJob.id);
+
+// 3. Extract tile #1 standalone ($0.02)
+const upJob = await mj.upscale({ source_task_id: genDone.id, index: 1 });
+const upDone = await mj.waitForTask(upJob.id);
+console.log('Standalone image:', extractMediaUrls(upDone)[0]);
+```
+
+### 3. Python 3 (Zero External Dependencies)
+
+```python
+from python.client import MidjourneyClient, extract_media_urls
+
+client = MidjourneyClient(default_model="mj-v9")
+task = client.generate(
+    "Minimal architectural concrete villa overlooking a misty pine valley --s 150",
+    aspect_ratio="16:9",
+    quality="hd",
+)
+result = client.wait_for_task(task["id"])
+print(extract_media_urls(result))
+```
+
+### 4. cURL
+
+```bash
+curl -X POST "https://api.beatapi.io/v1/images/tasks" \
+  -H "Authorization: Bearer $BEATAPI_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "mj-v9",
+    "action": "generate",
+    "prompt": "Minimal architectural concrete villa overlooking a misty pine valley --s 150",
+    "aspect_ratio": "16:9",
+    "quality": "hd"
+  }'
+```
+
+### 5. Offline USD Cost Estimator & Flag Validator (No API Key Needed)
+
+```bash
+git clone https://github.com/BeatAPI/midjourney-api.git
+cd midjourney-api
+npm ci && npm test
+node scripts/estimate-cost.mjs 25
+```
+
+---
+
+## Supported Actions & Prompt Flags
+
+| Action | `mj-v9` | `mj-v8.2` | Required Fields |
+| --- | :---: | :---: | --- |
+| `generate` | ✅ | ✅ | `prompt` (or 2–5 `images` on `mj-v8.2`) |
+| `variation` | ✅ | ✅ | `source_task_id` + `index` (`1`–`4`) |
+| `blend` | ✅ | ✅ | `images` (2–5 HTTPS URLs) |
+| `upscale` | — | ✅ | `source_task_id` + `index` (`1`–`4`) |
+| `reroll` | — | ✅ | `source_task_id` |
+| `retexture` | — | ✅ | `images` (1 HTTPS URL) + `prompt` |
+| `edit` | — | ✅ | `images` (1 PNG with transparent mask) + `prompt` |
+| `describe` | — | ✅ | `images` (1 HTTPS URL) |
+
+- **Accepted prompt flags:** `--ar`, `--s`, `--c`, `--seed`, `--exp`, `--q`, `--raw`, `--no`, `--tile`, `--weird`, `--iw`, `--sref`, `--sw`
+- **Refused prompt flags (HTTP 400 at $0 — pass JSON fields instead):** `--v`, `--niji`, `--fast`, `--relax`, `--turbo`, `--hd`, `--draft`, `--oref`, `--cref`, `--stop`, `--p`, `--bs`, `--repeat`, `--edit`, `--stealth`, `--public`
+
+---
+
+## BeatAPI Midjourney Ecosystem
+
+| Repository | Purpose | Install / Link |
+| --- | --- | --- |
+| [`BeatAPI/midjourney-api`](https://github.com/BeatAPI/midjourney-api) | Node.js / TS SDK, Python & cURL client | `npm i @beatapi/midjourney-api` |
+| [`BeatAPI/midjourney-mcp`](https://github.com/BeatAPI/midjourney-mcp) | Official MCP server (Claude, Cursor, Codex, Windsurf) | `npx -y @beatapi/midjourney-mcp` |
+| [`BeatAPI/n8n-nodes-midjourney`](https://github.com/BeatAPI/n8n-nodes-midjourney) | n8n Community Node + 3 ready workflows | `n8n-nodes-midjourney` |
+| [`BeatAPI/midjourney-comfyui`](https://github.com/BeatAPI/midjourney-comfyui) | ComfyUI custom nodes for V9 & V8.2 | Clone into `ComfyUI/custom_nodes/` |
+| [`BeatAPI/awesome-midjourney-v9-prompts`](https://github.com/BeatAPI/awesome-midjourney-v9-prompts) | 60+ curated Midjourney V9 & V8.x visual prompts | Prompt gallery |
+
+[Model Overview](https://beatapi.io/midjourney-api?utm_source=github&utm_medium=readme&utm_campaign=midjourney-api) · [Pricing Guide](https://beatapi.io/blog/midjourney-api-pricing?utm_source=github&utm_medium=readme&utm_campaign=midjourney-api) · [API Keys](https://beatapi.io/dashboard/apikeys?utm_source=github&utm_medium=readme&utm_campaign=midjourney-api) · [All BeatAPI Models](https://beatapi.io/models?utm_source=github&utm_medium=readme&utm_campaign=midjourney-api)

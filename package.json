@@ -1,0 +1,57 @@
+{
+  "name": "@beatapi/midjourney-api",
+  "version": "1.0.0",
+  "description": "Zero-dependency Node.js, TypeScript, Python & cURL client for Midjourney API (V9 & V8.2) via BeatAPI — no Discord bots or cookies required.",
+  "license": "MIT",
+  "author": "BeatAPI",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "files": [
+    "dist",
+    "python",
+    "curl",
+    "examples",
+    "scripts",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "test": "npm run build && node --test tests/*.test.mjs",
+    "estimate": "node scripts/estimate-cost.mjs"
+  },
+  "keywords": [
+    "midjourney",
+    "midjourney-api",
+    "midjourney-client",
+    "midjourney-v9",
+    "midjourney-v8",
+    "ai-image-generation",
+    "text-to-image",
+    "beatapi",
+    "sdk",
+    "typescript"
+  ],
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "typescript": "~5.8.3"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/BeatAPI/midjourney-api.git"
+  },
+  "homepage": "https://beatapi.io/midjourney-api",
+  "bugs": {
+    "url": "https://github.com/BeatAPI/midjourney-api/issues"
+  }
+}
