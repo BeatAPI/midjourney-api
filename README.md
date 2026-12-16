@@ -4,7 +4,7 @@
   </a>
 </p>
 
-# Midjourney API — Node.js, TypeScript, Python & cURL Client (V9 & V8.2)
+# Midjourney V9 & V8.2 API — Node.js, TypeScript, Python & cURL Client
 
 [![npm version](https://img.shields.io/npm/v/@beatapi/midjourney-api?style=flat-square&color=1258ff)](https://www.npmjs.com/package/@beatapi/midjourney-api)
 [![CI](https://github.com/BeatAPI/midjourney-api/actions/workflows/ci.yml/badge.svg)](https://github.com/BeatAPI/midjourney-api/actions/workflows/ci.yml)
@@ -12,9 +12,11 @@
 [![Powered by BeatAPI](https://img.shields.io/badge/Powered%20by-BeatAPI-1258ff?style=flat-square)](https://beatapi.io/midjourney-api)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=flat-square)](LICENSE)
 
-**[Midjourney API Docs](https://beatapi.io/midjourney-api?utm_source=github&utm_medium=readme&utm_campaign=midjourney-api) · [Pricing Breakdown](https://beatapi.io/blog/midjourney-api-pricing?utm_source=github&utm_medium=readme&utm_campaign=midjourney-api) · [Prompt Gallery (60+ V9/V8.2)](https://github.com/BeatAPI/awesome-midjourney-v9-prompts) · [MCP Server](https://github.com/BeatAPI/midjourney-mcp) · [n8n Node](https://github.com/BeatAPI/n8n-nodes-midjourney) · [ComfyUI Nodes](https://github.com/BeatAPI/midjourney-comfyui)**
+**[Midjourney API Docs](https://beatapi.io/midjourney-api?utm_source=github&utm_medium=readme&utm_campaign=midjourney-api) · [V9 Prompt Gallery (Web)](https://beatapi.io/midjourney-v9-prompts?utm_source=github&utm_medium=readme&utm_campaign=midjourney-api) · [GitHub Gallery (107 V9 Cases)](https://github.com/BeatAPI/awesome-midjourney-v9-prompts) · [Pricing Breakdown](https://beatapi.io/blog/midjourney-api-pricing?utm_source=github&utm_medium=readme&utm_campaign=midjourney-api) · [MCP Server](https://github.com/BeatAPI/midjourney-mcp) · [n8n Node](https://github.com/BeatAPI/n8n-nodes-midjourney) · [ComfyUI Nodes](https://github.com/BeatAPI/midjourney-comfyui)**
 
-A zero-dependency **Node.js / TypeScript SDK** (`@beatapi/midjourney-api`), **Python 3 client**, and **cURL starter kit** for calling **Midjourney V9 (`mj-v9`)** and **Midjourney V8.2 (`mj-v8.2`)** over a standard REST API — **no Discord bots, no Discord user tokens, no browser cookies, and no monthly seat subscriptions**.
+A zero-dependency **Midjourney V9 API** & **Midjourney V8.2 API** starter kit (**Node.js / TypeScript SDK** `@beatapi/midjourney-api`, **Python 3 client**, and **cURL**) for calling **`mj-v9`** and **`mj-v8.2`** over a standard REST API — **no Discord bots, no Discord user tokens, no browser cookies, and no monthly seat subscriptions**.
+
+- **107 Verified Midjourney V9 Prompts & Outputs:** Browse the live web gallery at [beatapi.io/midjourney-v9-prompts](https://beatapi.io/midjourney-v9-prompts?utm_source=github&utm_medium=readme&utm_campaign=midjourney-api) or inspect the open GitHub catalog at [BeatAPI/awesome-midjourney-v9-prompts](https://github.com/BeatAPI/awesome-midjourney-v9-prompts)
 
 - **Live Models:** `mj-v9` (Standard ~1K, HD ~2K, 4K ~6K long side) and `mj-v8.2` (full 8-action suite: `generate`, `variation`, `upscale`, `reroll`, `retexture`, `edit`, `blend`, `describe`, plus 24-image Draft mode)
 - **Pay-as-you-go USD billing:** From **$0.02/call** (`upscale` / `describe`), **$0.055/call** (`mj-v8.2` Relax Standard & ~2K HD), **$0.06/call** (`mj-v9` Standard & ~2K HD), and **$0.10/call** (`mj-v9` 4K)
@@ -203,6 +205,6 @@ node scripts/estimate-cost.mjs 25
 | [`BeatAPI/midjourney-mcp`](https://github.com/BeatAPI/midjourney-mcp) | Official MCP server (Claude, Cursor, Codex, Windsurf) | `npx -y @beatapi/midjourney-mcp` |
 | [`BeatAPI/n8n-nodes-midjourney`](https://github.com/BeatAPI/n8n-nodes-midjourney) | n8n Community Node + 3 ready workflows | `n8n-nodes-midjourney` |
 | [`BeatAPI/midjourney-comfyui`](https://github.com/BeatAPI/midjourney-comfyui) | ComfyUI custom nodes for V9 & V8.2 | Clone into `ComfyUI/custom_nodes/` |
-| [`BeatAPI/awesome-midjourney-v9-prompts`](https://github.com/BeatAPI/awesome-midjourney-v9-prompts) | 60+ curated Midjourney V9 & V8.x visual prompts | Prompt gallery |
+| [`BeatAPI/awesome-midjourney-v9-prompts`](https://github.com/BeatAPI/awesome-midjourney-v9-prompts) | 107 creator-shared Midjourney V9 prompts & outputs | [Web Gallery](https://beatapi.io/midjourney-v9-prompts?utm_source=github&utm_medium=readme&utm_campaign=midjourney-api) · GitHub catalog |
 
-[Model Overview](https://beatapi.io/midjourney-api?utm_source=github&utm_medium=readme&utm_campaign=midjourney-api) · [Pricing Guide](https://beatapi.io/blog/midjourney-api-pricing?utm_source=github&utm_medium=readme&utm_campaign=midjourney-api) · [API Keys](https://beatapi.io/dashboard/apikeys?utm_source=github&utm_medium=readme&utm_campaign=midjourney-api) · [All BeatAPI Models](https://beatapi.io/models?utm_source=github&utm_medium=readme&utm_campaign=midjourney-api)
+[Model Overview](https://beatapi.io/midjourney-api?utm_source=github&utm_medium=readme&utm_campaign=midjourney-api) · [V9 Prompt Gallery](https://beatapi.io/midjourney-v9-prompts?utm_source=github&utm_medium=readme&utm_campaign=midjourney-api) · [Pricing Guide](https://beatapi.io/blog/midjourney-api-pricing?utm_source=github&utm_medium=readme&utm_campaign=midjourney-api) · [API Keys](https://beatapi.io/dashboard/apikeys?utm_source=github&utm_medium=readme&utm_campaign=midjourney-api) · [All BeatAPI Models](https://beatapi.io/models?utm_source=github&utm_medium=readme&utm_campaign=midjourney-api)
