@@ -34,8 +34,8 @@ export interface CostEstimateResult {
 
 export const MIDJOURNEY_RATES = {
   'mj-v9': {
-    standard: 0.06,
-    hd: 0.06,
+    standard: 0.085,
+    hd: 0.085,
     '4k': 0.1,
   },
   'mj-v8.2': {

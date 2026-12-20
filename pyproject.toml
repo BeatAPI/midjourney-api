@@ -1,0 +1,47 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "beatapi-midjourney-v9"
+version = "0.1.0"
+description = "Zero-dependency Python SDK & CLI for Midjourney V9 (mj-v9: $0.085 4-image standard/hd, $0.10 1x~6K 4K) and Midjourney V8.2 via BeatAPI — no Discord bots or cookies."
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.10"
+authors = [{name = "BeatAPI", email = "eric@beatapi.io"}]
+keywords = [
+  "midjourney",
+  "midjourney-v9",
+  "midjourney-v9-api",
+  "midjourney-api",
+  "midjourney-v8",
+  "image-generation",
+  "text-to-image",
+  "beatapi",
+  "ai-agents",
+]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Software Development :: Libraries :: Python Modules",
+]
+
+[project.urls]
+Homepage = "https://beatapi.io/midjourney-api"
+Documentation = "https://docs.beatapi.io/api-reference/image-api/mj-v9"
+Repository = "https://github.com/BeatAPI/midjourney-api"
+Issues = "https://github.com/BeatAPI/midjourney-api/issues"
+"Prompt Gallery" = "https://beatapi.io/midjourney-v9-prompts"
+"GitBook Guide" = "https://wmhub.gitbook.io/beatapi/model-guides/midjourney-v9-api-pricing-thinking-mode-and-4k-guide"
+
+[project.scripts]
+beatapi-midjourney-v9 = "beatapi_midjourney_v9.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

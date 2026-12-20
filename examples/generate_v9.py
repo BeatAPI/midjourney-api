@@ -5,7 +5,7 @@ from python.client import MidjourneyClient, extract_media_urls
 def main() -> None:
     client = MidjourneyClient(default_model="mj-v9")
 
-    # 1. Generate 4 native ~2K HD images ($0.06/call on mj-v9)
+    # 1. Generate 4 native ~2K HD images ($0.085/call on mj-v9)
     task = client.generate(
         "Editorial studio photo of cobalt glassware on travertine stone, morning sunlight --s 150",
         aspect_ratio="16:9",

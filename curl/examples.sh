@@ -4,7 +4,7 @@ set -euo pipefail
 : "${BEATAPI_API_KEY:?Export BEATAPI_API_KEY from https://beatapi.io/dashboard/apikeys}"
 BASE_URL="${BEATAPI_BASE_URL:-https://api.beatapi.io}"
 
-echo "=== 1. Midjourney V9 — Generate 4 native ~2K HD images ($0.06/call) ==="
+echo "=== 1. Midjourney V9 — Generate 4 native ~2K HD images ($0.085/call) ==="
 curl -sS -X POST "${BASE_URL}/v1/images/tasks" \
   -H "Authorization: Bearer ${BEATAPI_API_KEY}" \
   -H "Content-Type: application/json" \

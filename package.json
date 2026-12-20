@@ -1,6 +1,6 @@
 {
   "name": "@beatapi/midjourney-api",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Zero-dependency Node.js, TypeScript, Python & cURL client for Midjourney API (V9 & V8.2) via BeatAPI — no Discord bots or cookies required.",
   "license": "MIT",
   "author": "BeatAPI",
@@ -22,6 +22,7 @@
     "curl",
     "examples",
     "scripts",
+    "SKILL.md",
     "README.md",
     "LICENSE"
   ],

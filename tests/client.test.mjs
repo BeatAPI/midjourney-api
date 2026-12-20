@@ -9,8 +9,8 @@ import {
 } from '../dist/index.js';
 
 test('estimates verified BeatAPI Midjourney V9 and V8.2 pricing accurately', () => {
-  assert.equal(estimateMidjourneyCost({ model: 'mj-v9', quality: 'standard', calls: 10 }).totalUsd, 0.6);
-  assert.equal(estimateMidjourneyCost({ model: 'mj-v9', quality: 'hd', calls: 10 }).totalUsd, 0.6);
+  assert.equal(estimateMidjourneyCost({ model: 'mj-v9', quality: 'standard', calls: 10 }).totalUsd, 0.85);
+  assert.equal(estimateMidjourneyCost({ model: 'mj-v9', quality: 'hd', calls: 10 }).totalUsd, 0.85);
   assert.equal(estimateMidjourneyCost({ model: 'mj-v9', quality: '4k', calls: 5 }).totalUsd, 0.5);
   assert.equal(estimateMidjourneyCost({ model: 'mj-v8.2', speed: 'relax', quality: 'hd', calls: 10 }).totalUsd, 0.55);
   assert.equal(estimateMidjourneyCost({ model: 'mj-v8.2', speed: 'fast', quality: 'standard', calls: 10 }).totalUsd, 0.8);
