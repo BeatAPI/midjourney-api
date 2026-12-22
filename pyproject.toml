@@ -1,13 +1,13 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77.0.3"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "beatapi-midjourney-v9"
 version = "0.1.0"
 description = "Zero-dependency Python SDK & CLI for Midjourney V9 (mj-v9: $0.085 4-image standard/hd, $0.10 1x~6K 4K) and Midjourney V8.2 via BeatAPI — no Discord bots or cookies."
-readme = "README.md"
-license = {text = "MIT"}
+readme = "PYPI.md"
+license = "MIT"
 requires-python = ">=3.10"
 authors = [{name = "BeatAPI", email = "eric@beatapi.io"}]
 keywords = [
@@ -24,7 +24,6 @@ keywords = [
 classifiers = [
   "Development Status :: 4 - Beta",
   "Intended Audience :: Developers",
-  "License :: OSI Approved :: MIT License",
   "Programming Language :: Python :: 3",
   "Programming Language :: Python :: 3.10",
   "Programming Language :: Python :: 3.11",
@@ -33,7 +32,7 @@ classifiers = [
 ]
 
 [project.urls]
-Homepage = "https://beatapi.io/midjourney-api"
+Homepage = "https://beatapi.io/midjourney-api?variant=mj-v9"
 Documentation = "https://docs.beatapi.io/api-reference/image-api/mj-v9"
 Repository = "https://github.com/BeatAPI/midjourney-api"
 Issues = "https://github.com/BeatAPI/midjourney-api/issues"
