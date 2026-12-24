@@ -12,7 +12,7 @@ Use this skill when building, testing, or debugging **Midjourney V9** (`mj-v9`) 
 ## Authoritative Links & Live Pricing
 - Midjourney API overview: https://beatapi.io/midjourney-api
 - Midjourney V9 Prompt Gallery (107 verified cases): https://beatapi.io/midjourney-v9-prompts
-- Official API reference (`mj-v9`): https://docs.beatapi.io/api-reference/image-api/mj-v9
+- Official API reference (`mj-v9`): https://beatapi.io/docs/api-reference/image-api/mj-v9
 - GitBook deep-dive guide (pricing, `--thinking`, 4K): https://wmhub.gitbook.io/beatapi/model-guides/midjourney-v9-api-pricing-thinking-mode-and-4k-guide
 - Live pricing & API keys: https://beatapi.io/pricing · https://beatapi.io/dashboard/apikeys
 

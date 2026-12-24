@@ -1,6 +1,6 @@
 # Midjourney V9 API for Python
 
-[**Try Midjourney V9**](https://beatapi.io/midjourney-api?variant=mj-v9) · [Prompt gallery](https://beatapi.io/midjourney-v9-prompts) · [API docs](https://docs.beatapi.io/api-reference/image-api/mj-v9)
+[**Try Midjourney V9**](https://beatapi.io/midjourney-api?variant=mj-v9) · [Prompt gallery](https://beatapi.io/midjourney-v9-prompts) · [API docs](https://beatapi.io/docs/api-reference/image-api/mj-v9)
 
 Generate images from Python 3.10+ or the command line. This SDK uses the standard library.
 
@@ -31,4 +31,4 @@ result = client.wait_for_task(task["id"])
 print(extract_media_urls(result))
 ```
 
-[API reference](https://docs.beatapi.io/api-reference/image-api/mj-v9) · [Prompt gallery](https://beatapi.io/midjourney-v9-prompts) · [SDK and V8.2 examples](https://github.com/BeatAPI/midjourney-api)
+[API reference](https://beatapi.io/docs/api-reference/image-api/mj-v9) · [Prompt gallery](https://beatapi.io/midjourney-v9-prompts) · [SDK and V8.2 examples](https://github.com/BeatAPI/midjourney-api)

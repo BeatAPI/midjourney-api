@@ -33,7 +33,7 @@ classifiers = [
 
 [project.urls]
 Homepage = "https://beatapi.io/midjourney-api?variant=mj-v9"
-Documentation = "https://docs.beatapi.io/api-reference/image-api/mj-v9"
+Documentation = "https://beatapi.io/docs/api-reference/image-api/mj-v9"
 Repository = "https://github.com/BeatAPI/midjourney-api"
 Issues = "https://github.com/BeatAPI/midjourney-api/issues"
 "Prompt Gallery" = "https://beatapi.io/midjourney-v9-prompts"
