@@ -1,3 +1,7 @@
+# [INPUT]: 标准库与 BeatAPI 请求参数
+# [OUTPUT]: 请求构造与响应处理
+# [POS]: beatapi-midjourney-v9 的 HTTP 客户端
+# [PROTOCOL]: 变更时更新此头部，然后检查 AGENTS.md
 """Zero-dependency Python 3 REST client for BeatAPI Midjourney API (mj-v9 & mj-v8.2)."""
 from __future__ import annotations
 
@@ -45,7 +49,7 @@ class MidjourneyClient:
         api_key: Optional[str] = None,
         base_url: Optional[str] = None,
         default_model: str = "mj-v9",
-        user_agent: str = "beatapi-midjourney-v9-python/0.1.0",
+        user_agent: str = "beatapi-midjourney-v9-python/0.1.1",
     ) -> None:
         self.api_key = (api_key or os.environ.get("BEATAPI_API_KEY", "")).strip()
         self.base_url = (base_url or os.environ.get("BEATAPI_BASE_URL", DEFAULT_BASE_URL)).strip().rstrip("/")
