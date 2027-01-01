@@ -1,7 +1,11 @@
 #!/usr/bin/env node
 import { estimateMidjourneyCost } from '../dist/index.js';
 
-const calls = Number(process.argv[2] || 10);
+if (process.argv.length > 3) {
+  console.error('Usage: node scripts/estimate-cost.mjs [calls]. For Thinking see https://beatapi.io/docs/api-reference/image-api/mj-v9#billing');
+  process.exit(2);
+}
+const calls = Number(process.argv[2] ?? 10);
 const presets = [
   { model: 'mj-v9', action: 'generate', quality: 'standard', calls },
   { model: 'mj-v9', action: 'generate', quality: 'hd', calls },

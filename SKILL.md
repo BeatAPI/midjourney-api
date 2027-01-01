@@ -1,6 +1,6 @@
 ---
 name: midjourney-v9-api
-description: Integrate Midjourney V9 (mj-v9: $0.085/call for 4x~1K standard or 4x~2K HD, $0.10/call for 1x~6K 4K) and Midjourney V8.2 (mj-v8.2) via BeatAPI REST API without Discord bots or cookies, with prompt guidance, local /v1/files uploads, and async task polling.
+description: Integrate Midjourney V9 (mj-v9, four Standard or HD images or one 4K image per call) and Midjourney V8.2 (mj-v8.2) via BeatAPI REST API without Discord bots or cookies, with prompt guidance, local /v1/files uploads, and async task polling.
 ---
 
 # Midjourney V9 & V8.2 API Skill (BeatAPI)
@@ -9,18 +9,21 @@ Use this skill when building, testing, or debugging **Midjourney V9** (`mj-v9`) 
 
 [**Try Midjourney V9**](https://beatapi.io/midjourney-api?variant=mj-v9)
 
-## Authoritative Links & Live Pricing
+## References and billing
 - Midjourney API overview: https://beatapi.io/midjourney-api
-- Midjourney V9 Prompt Gallery (107 verified cases): https://beatapi.io/midjourney-v9-prompts
+- Midjourney V9 Prompt Gallery: https://beatapi.io/midjourney-v9-prompts
 - Official API reference (`mj-v9`): https://beatapi.io/docs/api-reference/image-api/mj-v9
-- GitBook deep-dive guide (pricing, `--thinking`, 4K): https://wmhub.gitbook.io/beatapi/model-guides/midjourney-v9-api-pricing-thinking-mode-and-4k-guide
+- GitBook guide (historical prices, see [V9 billing per call](https://beatapi.io/docs/api-reference/image-api/mj-v9#billing)): https://wmhub.gitbook.io/beatapi/model-guides/midjourney-v9-api-pricing-thinking-mode-and-4k-guide
 - Live pricing & API keys: https://beatapi.io/pricing · https://beatapi.io/dashboard/apikeys
 
-### Live Pay-As-You-Go Rates (`mj-v9`)
-- `model: "mj-v9"`, `quality: "standard"` — **$0.085 / call** → **4 images (~1K)**
-- `model: "mj-v9"`, `quality: "hd"` — **$0.085 / call** → **4 images (~2K)**
-- `model: "mj-v9"`, `quality: "4k"` — **$0.10 / call** → **1 single image (~6K long side)** *(important: returns 1 image, NOT 4 images)*
-- Failed and moderated tasks are **100% free (automatic refund)**; results remain accessible for **7 days**.
+### Output per call (`mj-v9`)
+
+V9 bills per call. Standard and HD each return four images at different rates. 4K returns one image. Adding `--thinking` to a Standard or HD prompt costs extra. 4K rejects it. [Current V9 prices per call](https://beatapi.io/docs/api-reference/image-api/mj-v9#billing). Offline estimates cover ordinary calls only. For Thinking, check [V9 billing per call](https://beatapi.io/docs/api-reference/image-api/mj-v9#billing). For variation, specify the source quality.
+
+- `model: "mj-v9"`, `quality: "standard"` → **4 images (~1K)**
+- `model: "mj-v9"`, `quality: "hd"` → **4 images (~2K)**
+- `model: "mj-v9"`, `quality: "4k"` → **1 single image (~6K long side)** *(important: returns 1 image, NOT 4 images)*
+- V9 moderation blocks after generation starts may incur a partial charge. Check `data.usage.credits_charged`. Results remain accessible for **7 days**.
 
 ### Legacy / Companion Rates (`mj-v8.2`)
 - `relax` (`standard` or `hd`): **$0.055 / call** · `fast` (`standard`): **$0.08 / call** · `fast` (`hd`): **$0.11 / call** · `upscale`: **$0.02 / call** · `describe`: **$0.02 / call**.
@@ -52,13 +55,14 @@ Exactly **9 accepted JSON fields** for `mj-v9`:
 - Always attach `Idempotency-Key` (UUID) on task creation retries.
 
 ## Quick SDK & CLI Usage
+
+The pinned GitHub revision and Python 0.1.1 underestimate V9 HD and 4K. They cannot quote Thinking. Check [V9 billing per call](https://beatapi.io/docs/api-reference/image-api/mj-v9#billing) before submitting a task. The npm 1.0.1 SDK also underestimates HD and 4K.
 ```bash
 # Node.js / TypeScript
 npm install @beatapi/midjourney-api
 
 # Python SDK and CLI
-# PyPI release pending. Install from the pinned GitHub source with Python 3.10+ and Git.
+# Python 3.10+ and Git. This example pins the GitHub source.
 python -m pip install "git+https://github.com/BeatAPI/midjourney-api.git@cacdab216b11908effca894825135a87466ae8fc"
-beatapi-midjourney-v9 estimate --model mj-v9 --quality hd --calls 10
 beatapi-midjourney-v9 validate --prompt "Editorial ceramic vase on travertine --ar 3:4 --s 150"
 ```

@@ -6,6 +6,8 @@ Review request parameters in the [Midjourney v9 API Documentation](https://beata
 
 ## Installation
 
+Version 0.1.1 underestimates ordinary HD and 4K costs. The example below uses the higher HD Thinking rate. See [V9 billing per call](https://beatapi.io/docs/api-reference/image-api/mj-v9#billing).
+
 ```bash
 python -m pip install beatapi-midjourney-v9
 export BEATAPI_API_KEY="your-api-key"
@@ -26,9 +28,9 @@ result = client.wait_for_task(task["id"])
 print(extract_media_urls(result))
 ```
 
-## Pricing snapshot
+## Billing
 
-Standard and HD cost $0.085 per four-image call. A 4K call returns one image for $0.10.
+V9 bills per call. Standard and HD each return four images at different rates. 4K returns one image. Adding `--thinking` to a Standard or HD prompt costs extra. 4K rejects it. [Current V9 prices per call](https://beatapi.io/docs/api-reference/image-api/mj-v9#billing). Offline estimates cover ordinary calls only.
 
 ## Resources
 

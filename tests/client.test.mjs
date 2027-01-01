@@ -8,10 +8,21 @@ import {
   validatePromptFlags,
 } from '../dist/index.js';
 
-test('estimates verified BeatAPI Midjourney V9 and V8.2 pricing accurately', () => {
+test('estimates offline Midjourney V9 and V8.2 rates per call', () => {
   assert.equal(estimateMidjourneyCost({ model: 'mj-v9', quality: 'standard', calls: 10 }).totalUsd, 0.85);
-  assert.equal(estimateMidjourneyCost({ model: 'mj-v9', quality: 'hd', calls: 10 }).totalUsd, 0.85);
-  assert.equal(estimateMidjourneyCost({ model: 'mj-v9', quality: '4k', calls: 5 }).totalUsd, 0.5);
+  assert.equal(estimateMidjourneyCost({ model: 'mj-v9', quality: 'hd', calls: 10 }).totalUsd, 1.3);
+  assert.equal(estimateMidjourneyCost({ model: 'mj-v9', quality: '4k', calls: 5 }).totalUsd, 0.75);
+  for (const [quality, unit, three] of [['standard', 0.085, 0.255], ['hd', 0.13, 0.39], ['4k', 0.15, 0.45]]) {
+    const single = estimateMidjourneyCost({ quality });
+    assert.equal(single.unitUsd, unit);
+    assert.equal(single.totalUsd, unit);
+    assert.equal(estimateMidjourneyCost({ quality, calls: 3 }).totalUsd, three);
+  }
+  assert.equal(estimateMidjourneyCost({ action: 'variation', quality: 'hd' }).unitUsd, 0.13);
+  for (const action of ['variation', 'blend']) {
+    assert.throws(() => estimateMidjourneyCost({ action, quality: '4k' }), /4k/);
+  }
+  for (const calls of [0, -1, 1.5]) assert.throws(() => estimateMidjourneyCost({ calls }), /positive integer/);
   assert.equal(estimateMidjourneyCost({ model: 'mj-v8.2', speed: 'relax', quality: 'hd', calls: 10 }).totalUsd, 0.55);
   assert.equal(estimateMidjourneyCost({ model: 'mj-v8.2', speed: 'fast', quality: 'standard', calls: 10 }).totalUsd, 0.8);
   assert.equal(estimateMidjourneyCost({ model: 'mj-v8.2', speed: 'fast', quality: 'hd', calls: 10 }).totalUsd, 1.1);
@@ -19,6 +30,42 @@ test('estimates verified BeatAPI Midjourney V9 and V8.2 pricing accurately', () 
   assert.equal(estimateMidjourneyCost({ model: 'mj-v8.2', action: 'describe', calls: 3 }).totalUsd, 0.06);
   assert.throws(() => estimateMidjourneyCost({ model: 'mj-v9', action: 'upscale' }));
   assert.throws(() => estimateMidjourneyCost({ model: 'mj-v8.2', quality: '4k' }));
+});
+
+test('keeps V9 mill precision without changing out-of-range estimates', () => {
+  for (const [quality, calls, expected] of [
+    ['standard', 9_999_999_999_500, 849_999_999_957.5],
+    ['hd', 9_999_999_999_501, 1_299_999_999_935.13],
+    ['4k', 9_999_999_999_999, 1_499_999_999_999.85],
+    ['4k', Number.MAX_SAFE_INTEGER, 1_351_079_888_211_148.5],
+  ]) {
+    assert.equal(estimateMidjourneyCost({ quality, calls }).totalUsd, expected);
+  }
+});
+
+test('rejects unsupported estimate fields and pseudo-tiers before applying defaults', () => {
+  assert.equal(estimateMidjourneyCost().unitUsd, 0.085);
+  for (const input of [
+    { thinking: true }, { thinking: 'on', quality: 'hd', calls: 3 }, { thinking: false },
+    { prompt: 'photo --thinking', quality: '4k' }, { prompt: 'photo' },
+    { model: 'mj-v9-hd-thinking' }, { quality: 'standard_thinking' },
+    { model: 'mj-v8.2', quality: 'hd_thinking' }, { speed: 'thinking' },
+  ]) assert.throws(() => estimateMidjourneyCost(input));
+});
+
+test('rejects hidden or inherited estimate intent without reading getters', () => {
+  class Quote {
+    quality = 'hd';
+    get thinking() { throw new Error('unexpected getter read'); }
+  }
+  for (const input of [
+    new Quote(),
+    Object.create({ thinking: true }),
+    Object.defineProperty({ quality: 'hd' }, 'thinking', { value: true }),
+    Object.create({ quality: '4k', prompt: 'photo --thinking' }),
+    Object.defineProperty({}, 'prompt', { value: 'photo' }),
+  ]) assert.throws(() => estimateMidjourneyCost(input), /For Thinking/);
+  assert.equal(estimateMidjourneyCost(Object.create({ quality: 'hd', calls: 3 })).totalUsd, 0.39);
 });
 
 test('validates Midjourney prompt flags and catches refused gateway flags', () => {

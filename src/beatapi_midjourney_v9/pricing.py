@@ -6,8 +6,8 @@ from typing import Any, Dict
 MIDJOURNEY_RATES: Dict[str, Dict[str, float]] = {
     "mj-v9": {
         "standard": 0.085,
-        "hd": 0.085,
-        "4k": 0.10,
+        "hd": 0.13,
+        "4k": 0.15,
     },
     "mj-v8.2": {
         "fast_standard": 0.08,
@@ -34,6 +34,9 @@ def estimate_midjourney_cost(
     if not isinstance(calls, int) or isinstance(calls, bool) or calls < 1:
         raise ValueError("calls must be a positive integer")
 
+    if speed not in ("fast", "relax"):
+        raise ValueError("speed must be 'fast' or 'relax'")
+
     if model == "mj-v9":
         if action not in MJ_V9_ACTIONS:
             raise ValueError(f"mj-v9 only supports actions: {', '.join(MJ_V9_ACTIONS)}")
@@ -42,12 +45,18 @@ def estimate_midjourney_cost(
         if quality == "4k" and action != "generate":
             raise ValueError('mj-v9 quality "4k" is only supported on action "generate"')
         unit_usd = MIDJOURNEY_RATES["mj-v9"][quality]
+        # Below 2**43 USD the binary64 spacing is smaller than one mill.
+        total_mills = unit_usd * 1_000 * calls
+        if total_mills.is_integer() and total_mills < 2**43 * 1_000 and not (action == "blend" and quality == "hd"):
+            total = total_mills / 1_000
+        else:
+            total = round(unit_usd * calls, 4)
         notes = (
-            "1 image (~6K long side), no input images or follow-up actions"
+            "1 image (~6K long side), no input images or follow-up actions. Offline estimate only. Check current 4K rates at https://beatapi.io/docs/api-reference/image-api/mj-v9#billing"
             if quality == "4k"
-            else "4 images (~2K HD), same rate as standard"
+            else "4 images (~2K HD). Offline estimate only. Check current HD and Thinking rates at https://beatapi.io/docs/api-reference/image-api/mj-v9#billing"
             if quality == "hd"
-            else "4 images (~1K standard)"
+            else "4 images (~1K standard). Offline estimate excludes Thinking."
         )
         return {
             "model": model,
@@ -55,13 +64,15 @@ def estimate_midjourney_cost(
             "tier": f"mj-v9-{quality}",
             "unit_usd": unit_usd,
             "calls": calls,
-            "total_usd": round(unit_usd * calls, 4),
+            "total_usd": total,
             "notes": notes,
         }
 
     if model != "mj-v8.2":
         raise ValueError(f"Unsupported model '{model}'. Expected 'mj-v9' or 'mj-v8.2'.")
 
+    if quality not in ("standard", "hd", "4k"):
+        raise ValueError("quality must be 'standard', 'hd', or '4k'")
     if action not in MJ_V82_ACTIONS:
         raise ValueError(f"mj-v8.2 unsupported action '{action}'")
 
@@ -91,8 +102,6 @@ def estimate_midjourney_cost(
 
     if quality == "4k":
         raise ValueError('mj-v8.2 supports quality "standard" or "hd" (use mj-v9 for "4k")')
-    if speed not in ("fast", "relax"):
-        raise ValueError("mj-v8.2 speed must be 'fast' or 'relax'")
     norm_quality = "hd" if quality == "hd" else "standard"
     unit_usd = MIDJOURNEY_RATES["mj-v8.2"][f"{speed}_{norm_quality}"]
     tier = f"mj-v8.2-{speed}{'-hd' if norm_quality == 'hd' else ''}"

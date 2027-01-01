@@ -35,8 +35,8 @@ export interface CostEstimateResult {
 export const MIDJOURNEY_RATES = {
   'mj-v9': {
     standard: 0.085,
-    hd: 0.085,
-    '4k': 0.1,
+    hd: 0.13,
+    '4k': 0.15,
   },
   'mj-v8.2': {
     fast_standard: 0.08,
@@ -49,9 +49,19 @@ export const MIDJOURNEY_RATES = {
 } as const;
 
 export function estimateMidjourneyCost(input: CostEstimateInput = {}): CostEstimateResult {
-  const model: MidjourneyModel = input.model ?? 'mj-v9';
-  const action: MidjourneyAction = input.action ?? 'generate';
-  const calls = input.calls ?? 1;
+  const allowedKeys = ['model', 'action', 'quality', 'speed', 'calls'];
+  if (!input || typeof input !== 'object' || Array.isArray(input) ||
+      'thinking' in input || 'prompt' in input ||
+      Object.keys(input).some(key => !allowedKeys.includes(key))) {
+    throw new Error('Use only model, action, quality, speed and calls. For Thinking see https://beatapi.io/docs/api-reference/image-api/mj-v9#billing');
+  }
+  const { model = 'mj-v9', action = 'generate', quality = 'standard', speed = 'fast', calls = 1 } = input;
+  if (!['mj-v9', 'mj-v8.2'].includes(model)) throw new Error('Unsupported Midjourney model');
+  if (!['standard', 'hd', '4k'].includes(quality)) throw new Error('Unsupported Midjourney quality');
+  if (!['fast', 'relax'].includes(speed)) throw new Error('Unsupported Midjourney speed');
+  if (model === 'mj-v8.2' && !['generate', 'variation', 'upscale', 'reroll', 'retexture', 'edit', 'blend', 'describe'].includes(action)) {
+    throw new Error('Unsupported mj-v8.2 action');
+  }
 
   if (!Number.isInteger(calls) || calls < 1) {
     throw new Error('calls must be a positive integer');
@@ -62,24 +72,28 @@ export function estimateMidjourneyCost(input: CostEstimateInput = {}): CostEstim
     if (!allowed.includes(action as MidjourneyV9Action)) {
       throw new Error(`mj-v9 only supports actions: ${allowed.join(', ')}`);
     }
-    const quality: MidjourneyV9Quality = input.quality ?? 'standard';
     if (quality === '4k' && action !== 'generate') {
       throw new Error('mj-v9 quality "4k" is only supported on action "generate"');
     }
     const unitUsd = MIDJOURNEY_RATES['mj-v9'][quality];
+    // Below 2^43 USD the binary64 spacing is smaller than one mill.
+    const totalMills = unitUsd * 1_000 * calls;
+    const total = Number.isSafeInteger(totalMills) && totalMills < 2 ** 43 * 1_000 && !(action === 'blend' && quality === 'hd')
+      ? totalMills / 1_000
+      : Number((unitUsd * calls).toFixed(4));
     const notes =
       quality === '4k'
-        ? '1 image (~6K long side), no input images or follow-up actions'
+        ? '1 image (~6K long side), no input images or follow-up actions. Offline estimate only. Check current 4K rates at https://beatapi.io/docs/api-reference/image-api/mj-v9#billing'
         : quality === 'hd'
-          ? '4 images (~2K HD), same rate as standard'
-          : '4 images (~1K standard)';
+          ? '4 images (~2K HD). Offline estimate only. Check current HD and Thinking rates at https://beatapi.io/docs/api-reference/image-api/mj-v9#billing'
+          : '4 images (~1K standard). Offline estimate excludes Thinking.';
     return {
       model,
       action,
       tier: `mj-v9-${quality}`,
       unitUsd,
       calls,
-      totalUsd: Number((unitUsd * calls).toFixed(4)),
+      totalUsd: total,
       notes,
     };
   }
@@ -108,9 +122,7 @@ export function estimateMidjourneyCost(input: CostEstimateInput = {}): CostEstim
     };
   }
 
-  const speed: MidjourneySpeed = input.speed ?? 'fast';
-  const quality: MidjourneyV82Quality = input.quality === 'hd' ? 'hd' : 'standard';
-  if (input.quality === '4k') {
+  if (quality === '4k') {
     throw new Error('mj-v8.2 supports quality "standard" or "hd" (use mj-v9 for "4k")');
   }
 
