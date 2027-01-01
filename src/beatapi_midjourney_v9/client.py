@@ -72,15 +72,20 @@ class MidjourneyClient:
         idempotency_key: Optional[str] = None,
         timeout: int = 45,
     ) -> Dict[str, Any]:
+        body = json.dumps(payload).encode("utf-8") if payload is not None else None
+        if body is not None and method == "POST" and path == "/v1/images/tasks":
+            # Validate the bytes passed to Request, not a custom mapping's get() result.
+            task = json.loads(body)
+            if (isinstance(task, dict) and task.get("model") == "mj-v9"
+                    and task.get("action") == "variation" and "prompt" in task):
+                raise ValueError("Omit prompt for mj-v9 variation. Use source_task_id and index.")
         headers = {
             "Authorization": f"Bearer {self._require_key()}",
             "User-Agent": self.user_agent,
         }
-        body: Optional[bytes] = None
-        if payload is not None:
+        if body is not None:
             headers["Content-Type"] = "application/json"
             headers["Idempotency-Key"] = idempotency_key or str(uuid.uuid4())
-            body = json.dumps(payload).encode("utf-8")
 
         req = urllib.request.Request(f"{self.base_url}{path}", data=body, headers=headers, method=method)
         try:
@@ -228,9 +233,12 @@ class MidjourneyClient:
         callback_url: Optional[str] = None,
         idempotency_key: Optional[str] = None,
     ) -> Dict[str, Any]:
+        """Omit prompt for mj-v9 variation. A nonempty prompt raises ValueError."""
+        target = model or self.default_model
+        if target == "mj-v9" and prompt:
+            raise ValueError("Omit prompt for mj-v9 variation. Use source_task_id and index.")
         assert_valid_task_id(source_task_id)
         assert_valid_index(index)
-        target = model or self.default_model
         payload: Dict[str, Any] = {
             "model": target,
             "action": "variation",

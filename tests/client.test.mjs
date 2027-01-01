@@ -166,3 +166,78 @@ test('throws BeatAPIError when API key is missing', async () => {
   const client = new MidjourneyClient({ apiKey: '' });
   await assert.rejects(() => client.generate({ prompt: 'Hello' }), BeatAPIError);
 });
+
+test('variation checks the resolved V9 model before sending a prompt', async () => {
+  const calls = [];
+  const client = new MidjourneyClient({ apiKey: 'mock', defaultModel: 'mj-v9', fetch: async (_, init) => {
+    calls.push(JSON.parse(init.body));
+    return Response.json({ data: { status: 'queued' } });
+  } });
+  const args = { source_task_id: 'task_' + 'a'.repeat(32), index: 2 };
+  for (const prompt of ['photo', '   ', 'photo --v 7']) {
+    await assert.rejects(client.variation({ ...args, prompt }), { message: 'Omit prompt for mj-v9 variation. Use source_task_id and index.' });
+  }
+  await assert.rejects(client.variation({ ...args, source_task_id: 'private-id', prompt: 'private-text' }), {
+    message: 'Omit prompt for mj-v9 variation. Use source_task_id and index.',
+  });
+  for (const prompt of ['photo', '', null]) {
+    await assert.rejects(client.createTask({ ...args, model: 'mj-v9', action: 'variation', prompt }), /Omit prompt/);
+  }
+  assert.equal(calls.length, 0);
+  for (const prompt of [undefined, null, '']) await client.variation({ ...args, prompt });
+  assert.ok(calls.every((body) => !('prompt' in body)));
+  await client.variation({ ...args, model: 'mj-v8.2', prompt: 'photo' });
+  assert.equal(calls.at(-1).prompt, 'photo');
+});
+
+test('variation reads prompt once and createTask checks the serialized body', async () => {
+  const bodies = [];
+  const fetch = async (_, init) => {
+    bodies.push(JSON.parse(init.body));
+    return Response.json({ data: { status: 'queued' } });
+  };
+  const client = new MidjourneyClient({ apiKey: 'mock', defaultModel: 'mj-v9', fetch });
+  const task = { model: 'mj-v9', action: 'variation', source_task_id: 'task_' + 'b'.repeat(32), index: 2 };
+  const generate = { model: 'mj-v9', prompt: 'studio' };
+  let reads = 0;
+  const moving = () => ({ ...task, get prompt() { return reads++ ? 'second' : undefined; } });
+  await client.variation(moving());
+  assert.equal(reads, 1);
+  reads = 0;
+  await client.createTask(moving());
+  assert.equal(reads, 1);
+  await client.createTask(Object.defineProperty({ ...generate }, 'action', { value: 'variation' }));
+  await client.createTask(Object.assign(Object.create({ action: 'variation' }), generate));
+  await client.createTask(Object.defineProperty({ ...generate }, 'action', { get() { throw Error('hidden'); } }));
+  let calls = 0;
+  await client.createTask({ ...task, prompt: 'ignored', toJSON() { calls++; return generate; } });
+  assert.equal(calls, 1);
+  for (const apiKey of ['mock', '']) {
+    const c = new MidjourneyClient({ apiKey, fetch });
+    await assert.rejects(c.createTask({ toJSON() { calls++; return { ...task, prompt: 'private' }; } }),
+      { message: 'Omit prompt for mj-v9 variation. Use source_task_id and index.' });
+  }
+  assert.equal(calls, 3);
+  assert.deepEqual(bodies, [task, task, generate, generate, generate, generate]);
+});
+
+test('createTask rejects a missing JSON body without affecting bodyless GETs', async () => {
+  const calls = [];
+  const fetch = async (_, init) => {
+    calls.push(init);
+    return Response.json({ data: { status: 'succeeded' } });
+  };
+  for (const apiKey of ['mock', '']) {
+    const client = new MidjourneyClient({ apiKey, fetch });
+    let reads = 0;
+    const payload = { toJSON() { reads++; return undefined; } };
+    await assert.rejects(client.createTask(payload, 'known'), { message: 'Task creation requires a JSON body.' });
+    assert.equal(reads, 1);
+    assert.equal(calls.length, 0);
+  }
+  await new MidjourneyClient({ apiKey: 'mock', fetch }).getTask('task_' + 'a'.repeat(32));
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].method, 'GET');
+  assert.equal(calls[0].body, undefined);
+  assert.ok(!('Content-Type' in calls[0].headers) && !('Idempotency-Key' in calls[0].headers));
+});

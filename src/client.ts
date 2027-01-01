@@ -75,6 +75,7 @@ export interface VariationParams {
   model?: MidjourneyModel;
   source_task_id: string;
   index: 1 | 2 | 3 | 4;
+  /** Omit for mj-v9 variation. A nonempty prompt is rejected before submission. */
   prompt?: string;
   speed?: MidjourneySpeed;
   quality?: MidjourneyV82Quality;
@@ -176,7 +177,7 @@ export class MidjourneyClient {
   private async requestJson<T>(
     method: 'GET' | 'POST',
     path: string,
-    body?: Record<string, unknown>,
+    body?: string,
     idempotencyKey?: string,
   ): Promise<T> {
     const headers: Record<string, string> = {
@@ -191,7 +192,7 @@ export class MidjourneyClient {
     const res = await this.fetchImpl(`${this.baseUrl}${path}`, {
       method,
       headers,
-      body: body !== undefined ? JSON.stringify(body) : undefined,
+      body,
     });
 
     const text = await res.text();
@@ -244,7 +245,15 @@ export class MidjourneyClient {
   }
 
   async createTask(payload: Record<string, unknown>, idempotencyKey?: string): Promise<MidjourneyTask> {
-    return this.requestJson<MidjourneyTask>('POST', '/v1/images/tasks', payload, idempotencyKey);
+    // Inspect exactly what fetch will send, including any toJSON or getter effects.
+    const body = JSON.stringify(payload);
+    if (body === undefined) throw new Error('Task creation requires a JSON body.');
+    const task = JSON.parse(body);
+    if (task && Object.hasOwn(task, 'model') && task.model === 'mj-v9' &&
+        Object.hasOwn(task, 'action') && task.action === 'variation' && Object.hasOwn(task, 'prompt')) {
+      throw new Error('Omit prompt for mj-v9 variation. Use source_task_id and index.');
+    }
+    return this.requestJson<MidjourneyTask>('POST', '/v1/images/tasks', body, idempotencyKey);
   }
 
   async getTask(taskId: string): Promise<MidjourneyTask> {
@@ -340,24 +349,24 @@ export class MidjourneyClient {
   async variation(params: VariationParams): Promise<MidjourneyTask> {
     const model: MidjourneyModel = params.model ?? this.defaultModel;
     assertActionSupported(model, 'variation');
-    assertValidTaskId(params.source_task_id);
-    assertValidIndex(params.index);
-    const payload: Record<string, unknown> = {
-      model,
-      action: 'variation',
-      source_task_id: params.source_task_id,
-      index: params.index,
-    };
-    if (params.prompt) {
-      const check = validatePromptFlags(params.prompt);
+    const prompt = params.prompt;
+    if (model === 'mj-v9' && prompt) throw new Error('Omit prompt for mj-v9 variation. Use source_task_id and index.');
+    const { source_task_id, index } = params;
+    assertValidTaskId(source_task_id);
+    assertValidIndex(index);
+    const payload: Record<string, unknown> = { model, action: 'variation', source_task_id, index };
+    if (prompt) {
+      const check = validatePromptFlags(prompt);
       if (check.refusedFlags.length > 0) throw new Error(check.warnings[check.warnings.length - 1]);
-      payload.prompt = params.prompt;
+      payload.prompt = prompt;
     }
     if (model === 'mj-v8.2') {
-      if (params.speed) payload.speed = params.speed;
-      if (params.quality) payload.quality = params.quality;
+      const { speed, quality } = params;
+      if (speed) payload.speed = speed;
+      if (quality) payload.quality = quality;
     }
-    if (params.callback_url) payload.callback_url = params.callback_url;
+    const callback = params.callback_url;
+    if (callback) payload.callback_url = callback;
     return this.createTask(payload, params.idempotencyKey);
   }
 

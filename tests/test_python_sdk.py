@@ -2,6 +2,7 @@ import io
 import json
 import sys
 import unittest
+from unittest.mock import patch
 from contextlib import redirect_stdout
 from pathlib import Path
 
@@ -18,6 +19,46 @@ from beatapi_midjourney_v9.cli import main as cli_main
 
 
 class TestBeatAPIMidjourneyV9SDK(unittest.TestCase):
+    def test_variation_prompt_uses_resolved_model(self) -> None:
+        from runpy import run_path
+
+        class Misleading(dict):
+            def get(self, key, default=None):
+                raise AssertionError("Do not consult the original mapping")
+
+        clients = [MidjourneyClient]
+        standalone = Path(__file__).resolve().parents[1] / "python" / "client.py"
+        if standalone.is_file():  # Included in the repository and npm package, outside the Python sdist.
+            clients.append(run_path(str(standalone))["MidjourneyClient"])
+
+        task_id = "task_" + "a" * 32
+        for cls in clients:
+            client = cls(api_key="mock", default_model="mj-v8.2")
+            with patch("urllib.request.urlopen", side_effect=lambda *_a, **_kw: io.BytesIO(b'{"data":{"status":"queued"}}')) as request:
+                for prompt in ("photo", "   ", "photo --v 7"):
+                    with self.assertRaises(ValueError) as error:
+                        client.variation(task_id, 2, model="mj-v9", prompt=prompt)
+                    self.assertEqual(str(error.exception), "Omit prompt for mj-v9 variation. Use source_task_id and index.")
+                with self.assertRaises(ValueError) as invalid:
+                    client.variation("private-id", 0, model="mj-v9", prompt="private-text")
+                self.assertEqual(str(invalid.exception), "Omit prompt for mj-v9 variation. Use source_task_id and index.")
+                for prompt in ("photo", "", None):
+                    with self.assertRaisesRegex(ValueError, "Omit prompt"):
+                        client.create_task(dict(model="mj-v9", action="variation", source_task_id=task_id, index=2, prompt=prompt))
+                raw = Misleading(model="mj-v9", action="variation", prompt="private-text")
+                for key in ("mock", ""):
+                    with self.assertRaisesRegex(ValueError, "^Omit prompt for mj-v9 variation"):
+                        cls(api_key=key).create_task(raw)
+                request.assert_not_called()
+                del raw["action"]
+                client.create_task(raw)
+                self.assertEqual(json.loads(request.call_args.args[0].data), raw)
+                for prompt in (None, ""):
+                    client.variation(task_id, 2, model="mj-v9", prompt=prompt)
+                    self.assertNotIn("prompt", json.loads(request.call_args.args[0].data))
+                client.variation(task_id, 2, prompt="photo")
+                self.assertEqual(json.loads(request.call_args.args[0].data)["prompt"], "photo")
+
     def test_offline_rates_per_call(self) -> None:
         self.assertEqual(estimate_midjourney_cost(model="mj-v9", quality="standard", calls=10)["total_usd"], 0.85)
         self.assertEqual(estimate_midjourney_cost(model="mj-v9", quality="hd", calls=10)["total_usd"], 1.3)
