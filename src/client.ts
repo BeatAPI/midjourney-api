@@ -162,7 +162,7 @@ export class MidjourneyClient {
       .replace(/\/+$/, '');
     this.defaultModel = options.defaultModel ?? ((process.env.BEATAPI_MODEL as MidjourneyModel) || 'mj-v9');
     this.fetchImpl = options.fetch ?? globalThis.fetch;
-    this.userAgent = options.userAgent ?? 'beatapi-midjourney-api/1.0.1';
+    this.userAgent = options.userAgent ?? 'beatapi-midjourney-api/1.0.2';
   }
 
   private requireApiKey(): string {
