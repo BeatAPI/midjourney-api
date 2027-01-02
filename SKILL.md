@@ -13,7 +13,7 @@ Use this skill when building, testing, or debugging **Midjourney V9** (`mj-v9`) 
 - Midjourney API overview: https://beatapi.io/midjourney-api
 - Midjourney V9 Prompt Gallery: https://beatapi.io/midjourney-v9-prompts
 - Official API reference (`mj-v9`): https://beatapi.io/docs/api-reference/image-api/mj-v9
-- GitBook guide (historical prices, see [V9 billing per call](https://beatapi.io/docs/api-reference/image-api/mj-v9#billing)): https://wmhub.gitbook.io/beatapi/model-guides/midjourney-v9-api-pricing-thinking-mode-and-4k-guide
+- GitBook guide (historical prices, see [V9 billing per call](https://beatapi.io/docs/api-reference/image-api/mj-v9#billing)): https://beatapi.gitbook.io/beatapi/model-guides/midjourney-v9-api-pricing-thinking-mode-and-4k-guide
 - Live pricing & API keys: https://beatapi.io/pricing · https://beatapi.io/dashboard/apikeys
 
 ### Output per call (`mj-v9`)
